@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conserta Fácil - Staff</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content">
+      <div class="logo">📱 Conserta Fácil</div>
+      <div class="nav-links">
+        <a href="../index.html">Início</a>
+      </div>
+    </div>
+  </nav>
+
+  <main style="padding-top: 90px;">
+    <!-- Staff Login -->
+    <div id="staff-auth" class="section" style="max-width: 600px;">
+      <div class="card">
+        <div class="modal-header">
+          <h2>Login Staff</h2>
+        </div>
+        <form id="login-form">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="login-email" required>
+          </div>
+          <div class="form-group">
+            <label>Senha</label>
+            <input type="password" id="login-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar</button>
+        </form>
+        <p style="margin-top: 1rem; text-align: center; color: var(--gray); font-size: 0.9rem;">
+          Técnico: tecnico@consertafacil.com / senha123<br>
+          Gestor: gestor@consertafacil.com / senha123
+        </p>
+      </div>
+    </div>
+
+    <!-- Técnico Dashboard -->
+    <div id="tech-dashboard" class="dashboard">
+      <div class="dashboard-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto;">
+          <div>
+            <h1>Painel do Técnico</h1>
+            <p>Bem-vindo, <span id="tech-name"></span></p>
+          </div>
+          <button class="btn btn-danger" id="logout-btn">Sair</button>
+        </div>
+      </div>
+      <div class="dashboard-content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="tech-pending">0</div>
+            <div class="stat-label">Pendentes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="tech-progress">0</div>
+            <div class="stat-label">Em Processo</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="tech-completed">0</div>
+            <div class="stat-label">Concluídos Hoje</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Chamados Recentes</h3>
+          <div class="search-bar">
+            <input type="text" placeholder="Buscar por código ou nome..." id="tech-search">
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Cliente</th>
+                  <th>Modelo</th>
+                  <th>Status</th>
+                  <th>Data</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tech-tickets-list"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gestor Dashboard -->
+    <div id="manager-dashboard" class="dashboard">
+      <div class="dashboard-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto;">
+          <div>
+            <h1>Painel do Gestor</h1>
+            <p>Bem-vindo, <span id="manager-name"></span></p>
+          </div>
+          <button class="btn btn-danger" id="logout-btn-2">Sair</button>
+        </div>
+      </div>
+      <div class="dashboard-content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="manager-total">0</div>
+            <div class="stat-label">Total de Chamados</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="manager-avgtime">0</div>
+            <div class="stat-label">Tempo Médio (dias)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="manager-satisfaction">0%</div>
+            <div class="stat-label">Satisfação</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="manager-pending">0</div>
+            <div class="stat-label">Pendentes</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" id="tab-tickets">Chamados</button>
+          <button class="tab" id="tab-history">Histórico</button>
+          <button class="tab" id="tab-metrics">Métricas</button>
+        </div>
+
+        <div id="manager-tickets-tab">
+          <div class="card">
+            <h3>Controle de Fila</h3>
+            <div class="search-bar">
+              <input type="text" placeholder="Buscar por código ou nome..." id="manager-search">
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Cliente</th>
+                    <th>Modelo</th>
+                    <th>Status</th>
+                    <th>Técnico</th>
+                    <th>Data</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="manager-tickets-list"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="manager-history-tab" class="hidden">
+          <div class="card">
+            <h3>Histórico de Serviços</h3>
+            <div style="overflow-x: auto;">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Cliente</th>
+                    <th>Modelo</th>
+                    <th>Técnico</th>
+                    <th>Valor</th>
+                    <th>Avaliação</th>
+                    <th>Data</th>
+                  </tr>
+                </thead>
+                <tbody id="manager-history-list"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="manager-metrics-tab" class="hidden">
+          <div class="card">
+            <h3>Métricas Detalhadas</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+              <div>
+                <h4 style="margin-bottom: 1rem;">Por Status</h4>
+                <div id="metrics-status"></div>
+              </div>
+              <div>
+                <h4 style="margin-bottom: 1rem;">Por Técnico</h4>
+                <div id="metrics-techs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modais Staff -->
+  <div id="ticket-details-modal" class="modal">
+    <div class="modal-content" style="max-width: 700px;">
+      <div class="modal-header">
+        <h2>Detalhes do Chamado</h2>
+        <button class="close-modal" onclick="closeModal('ticket-details-modal')">&times;</button>
+      </div>
+      <div id="ticket-details-content"></div>
+    </div>
+  </div>
+
+  <div id="budget-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Criar Orçamento</h2>
+        <button class="close-modal" onclick="closeModal('budget-modal')">&times;</button>
+      </div>
+      <form id="budget-form">
+        <input type="hidden" id="budget-ticket-id">
+        <div class="form-group">
+          <label>Descrição do Serviço</label>
+          <textarea id="budget-description" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Valor (R$)</label>
+          <input type="number" id="budget-amount" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>Prazo (dias)</label>
+          <input type="number" id="budget-deadline" min="1" value="3" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Enviar Orçamento</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/staff.js"></script>
+</body>
+</html>

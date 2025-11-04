@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conserta Fácil - Área do Cliente</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content">
+      <div class="logo">📱 Conserta Fácil</div>
+      <div class="nav-links">
+        <a href="../index.html">Início</a>
+      </div>
+    </div>
+  </nav>
+
+  <main style="padding-top: 90px;">
+    <!-- Auth Section -->
+    <div id="client-auth" class="section" style="max-width: 700px;">
+      <div class="card">
+        <div class="modal-header">
+          <h2>Área do Cliente</h2>
+        </div>
+        <div class="tabs" style="border-bottom: 2px solid var(--border); margin-bottom: 1.5rem;">
+          <button class="tab active" id="tab-login">Login</button>
+          <button class="tab" id="tab-register">Cadastrar</button>
+        </div>
+        <div id="client-login-tab">
+          <form id="client-login-form">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="client-login-email" required>
+            </div>
+            <div class="form-group">
+              <label>Senha</label>
+              <input type="password" id="client-login-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar</button>
+          </form>
+          <p style="margin-top: 1rem; text-align: center; color: var(--gray); font-size: 0.9rem;">Cliente teste: cliente@email.com / senha123</p>
+        </div>
+        <div id="client-register-tab" class="hidden">
+          <form id="client-register-form">
+            <div class="form-group">
+              <label>Nome Completo *</label>
+              <input type="text" id="client-register-name" required>
+            </div>
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" id="client-register-email" required>
+            </div>
+            <div class="form-group">
+              <label>Telefone *</label>
+              <input type="tel" id="client-register-phone" placeholder="(00) 00000-0000" required>
+            </div>
+            <div class="form-group">
+              <label>Data de Nascimento *</label>
+              <input type="date" id="client-register-birthdate" required>
+            </div>
+            <div class="form-group">
+              <label>Senha *</label>
+              <input type="password" id="client-register-password" minlength="6" required>
+            </div>
+            <div class="form-group">
+              <label>Confirmar Senha *</label>
+              <input type="password" id="client-register-password-confirm" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Cadastrar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Client Dashboard -->
+    <div id="client-dashboard" class="dashboard">
+      <div class="dashboard-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto;">
+          <div>
+            <h1>Área do Cliente</h1>
+            <p>Bem-vindo, <span id="client-name"></span></p>
+          </div>
+          <button class="btn btn-danger" id="client-logout">Sair</button>
+        </div>
+      </div>
+      <div class="dashboard-content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="client-total">0</div>
+            <div class="stat-label">Meus Chamados</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="client-pending">0</div>
+            <div class="stat-label">Em Andamento</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="client-completed">0</div>
+            <div class="stat-label">Concluídos</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+          <button class="btn btn-primary" onclick="openScheduleModal()">Novo Agendamento</button>
+        </div>
+
+        <div class="card">
+          <h3>Meus Chamados</h3>
+          <div style="overflow-x: auto;">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Modelo</th>
+                  <th>Status</th>
+                  <th>Data</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="client-tickets-list"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modais reutilizados -->
+  <div id="schedule-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Agendar Conserto</h2>
+        <button class="close-modal" onclick="closeModal('schedule-modal')">&times;</button>
+      </div>
+      <form id="schedule-form">
+        <div class="form-group">
+          <label>Nome Completo *</label>
+          <input type="text" id="schedule-name" required>
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="schedule-email" required>
+        </div>
+        <div class="form-group">
+          <label>Modelo do Celular *</label>
+          <input type="text" id="schedule-model" placeholder="Ex: iPhone 13, Samsung Galaxy S21" required>
+        </div>
+        <div class="form-group">
+          <label>Forma de Contato *</label>
+          <select id="schedule-contact" required>
+            <option value="">Selecione</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="email">Email</option>
+            <option value="telefone">Telefone</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Contato *</label>
+          <input type="text" id="schedule-contact-info" placeholder="Digite seu telefone ou email" required>
+        </div>
+        <div class="form-group">
+          <label>Descrição do Defeito *</label>
+          <textarea id="schedule-description" placeholder="Descreva detalhadamente o problema do seu aparelho" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Solicitar Agendamento</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="confirmation-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Agendamento Realizado!</h2>
+        <button class="close-modal" onclick="closeModal('confirmation-modal')">&times;</button>
+      </div>
+      <div class="alert alert-success">
+        <p style="margin-bottom: 1rem;">Seu agendamento foi realizado com sucesso!</p>
+        <p style="font-size: 1.1rem;"><strong>Código do seu chamado:</strong></p>
+        <p style="font-size: 1.5rem; font-weight: bold; color: var(--primary);" id="ticket-code"></p>
+        <p style="margin-top: 1rem; font-size: 0.9rem;">Guarde este código para acompanhar o status do seu conserto.</p>
+      </div>
+      <button class="btn btn-primary" style="width: 100%;" onclick="openTrackModal()">Acompanhar Status</button>
+    </div>
+  </div>
+
+  <div id="track-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Acompanhar Conserto</h2>
+        <button class="close-modal" onclick="closeModal('track-modal')">&times;</button>
+      </div>
+      <div class="form-group">
+        <label>Digite o código do seu chamado</label>
+        <input type="text" id="track-code" placeholder="Ex: CF-2025-001">
+      </div>
+      <button class="btn btn-primary" style="width: 100%;" onclick="trackTicket()">Buscar</button>
+      <div id="track-result" style="margin-top: 1.5rem;"></div>
+    </div>
+  </div>
+
+  <div id="ticket-details-modal" class="modal">
+    <div class="modal-content" style="max-width: 700px;">
+      <div class="modal-header">
+        <h2>Detalhes do Chamado</h2>
+        <button class="close-modal" onclick="closeModal('ticket-details-modal')">&times;</button>
+      </div>
+      <div id="ticket-details-content"></div>
+    </div>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/landing.js"></script>
+  <script src="../js/cliente.js"></script>
+</body>
+</html>
