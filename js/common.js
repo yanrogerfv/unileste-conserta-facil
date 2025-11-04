@@ -107,6 +107,52 @@
     return `CF-${year}-${seq}`;
   }
 
+  // Coupon helpers
+  function getCoupons() { return JSON.parse(localStorage.getItem('coupons') || '[]'); }
+  function setCoupons(c) { localStorage.setItem('coupons', JSON.stringify(c)); }
+
+  function generateCouponCode() {
+    const year = new Date().getFullYear();
+    const rnd = Math.random().toString(36).substr(2,4).toUpperCase();
+    const seq = (getCoupons().length + 1).toString().padStart(3, '0');
+    return `CF20-${year}-${seq}-${rnd}`;
+  }
+
+  // Awards a 20% coupon to the client when they reach every 3rd completed service.
+  // Returns the coupon object if awarded, otherwise null.
+  function awardCouponIfThirdCompleted(clientEmail, originatingTicketId) {
+    if (!clientEmail) return null;
+    const tickets = getTickets().filter(t => t.clientEmail === clientEmail && t.status === 'CONCLUIDO');
+    const completedCount = tickets.length;
+
+    // if this is exactly the 3rd, 6th, 9th ... award coupon
+    if (completedCount > 0 && completedCount % 3 === 0) {
+      const coupons = getCoupons();
+      const code = generateCouponCode();
+      const coupon = {
+        code,
+        email: clientEmail,
+        percent: 20,
+        issuedAt: new Date().toISOString(),
+        used: false,
+        fromTicket: originatingTicketId || null
+      };
+      coupons.push(coupon);
+      setCoupons(coupons);
+      return coupon;
+    }
+    return null;
+  }
+
+  // Priority badge helper (returns HTML string)
+  function priorityBadge(priority, fixedDate) {
+    const p = (priority || 'Standard');
+    const key = p.toLowerCase().replace(/ /g, '-') ;
+    const label = p;
+    const dateHtml = (p === 'Fixed Date' && fixedDate) ? ` <div style="font-size:0.85rem; color:var(--gray);">${formatDate(fixedDate)}</div>` : '';
+    return `<span class="priority-badge priority-${key}">${label}</span>${dateHtml}`;
+  }
+
   // expose
   window.initializeData = initializeData;
   window.getUsers = getUsers;
@@ -120,4 +166,9 @@
   window.getCurrentUser = getCurrentUser;
   window.clearCurrentUser = clearCurrentUser;
   window.generateTicketId = generateTicketId;
+  window.priorityBadge = priorityBadge;
+  window.getCoupons = getCoupons;
+  window.setCoupons = setCoupons;
+  window.generateCouponCode = generateCouponCode;
+  window.awardCouponIfThirdCompleted = awardCouponIfThirdCompleted;
 })();

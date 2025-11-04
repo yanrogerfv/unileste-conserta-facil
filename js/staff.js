@@ -21,12 +21,14 @@
         <p><strong>Cliente:</strong> ${t.clientName}</p>
         <p><strong>Modelo:</strong> ${t.model}</p>
         <p><strong>Status:</strong> <span class="status-badge status-${(t.status||'').toLowerCase()}">${t.status}</span></p>
+        <p id="ticket-priority-display"><strong>Prioridade:</strong> ${priorityBadge(t.priority, t.fixedDate)}</p>
         <p><strong>Técnico:</strong> ${tech ? tech.name : 'Não atribuído'}</p>
         <p><strong>Data:</strong> ${formatDate(t.date)}</p>
         ${t.budget ? `<div class="alert alert-info"><p><strong>Orçamento:</strong> R$ ${Number(t.budget.value).toFixed(2)} ${t.budget.approved === true ? '(Aprovado)' : t.budget.approved === false ? '(Recusado)' : '(Pendente)'}</p></div>` : ''}
       </div>
       <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
         ${!t.budget ? `<button class="btn btn-success" id="btn-orcar">Criar Orçamento</button>` : ''}
+        ${t.status !== 'CONCLUIDO' ? `<button class="btn btn-primary" id="btn-complete">Marcar como Concluído</button>` : ''}
       </div>
       <div>
         <h4>Histórico</h4>
@@ -43,6 +45,98 @@
     openModal('ticket-details-modal');
     const orcar = document.getElementById('btn-orcar');
     if (orcar) orcar.addEventListener('click', () => openBudgetModal(ticketId));
+    const completeBtn = document.getElementById('btn-complete');
+    if (completeBtn) completeBtn.addEventListener('click', () => {
+      if (!confirm('Confirma marcar este chamado como CONCLUÍDO?')) return;
+      finalizeTicket(ticketId);
+    });
+
+    // Priority editor (only for technicians)
+    const currentUser = getCurrentUser();
+    if (currentUser && currentUser.role === 'tecnico') {
+      // render a select to change priority
+      const priorityHtml = `
+        <div style="margin-top:0.5rem; display:flex; gap:0.5rem; align-items:center;">
+          <label for="priority-select" style="font-weight:600;">Prioridade:</label>
+          <select id="priority-select" style="padding:0.5rem; border-radius:6px; border:1px solid var(--border);">
+            <option value="Standard">Standard</option>
+            <option value="Fixed Date">Fixed Date</option>
+            <option value="Expedite">Expedite</option>
+          </select>
+          <input type="date" id="priority-date" style="padding:0.4rem; border-radius:6px; border:1px solid var(--border); display:none;" />
+          <button class="btn btn-primary" id="save-priority">Salvar</button>
+        </div>`;
+
+      const container = document.getElementById('ticket-details-content');
+      if (container) container.insertAdjacentHTML('beforeend', priorityHtml);
+      const sel = document.getElementById('priority-select');
+      if (sel) sel.value = t.priority || 'Standard';
+      const dateInput = document.getElementById('priority-date');
+      if (dateInput) {
+        if (t.priority === 'Fixed Date' && t.fixedDate) dateInput.value = t.fixedDate;
+        dateInput.style.display = (sel.value === 'Fixed Date') ? 'inline-block' : 'none';
+      }
+      // toggle date input when select changes
+      if (sel && dateInput) sel.addEventListener('change', (e) => {
+        dateInput.style.display = (e.target.value === 'Fixed Date') ? 'inline-block' : 'none';
+      });
+      const saveBtn = document.getElementById('save-priority');
+      if (saveBtn) saveBtn.addEventListener('click', () => {
+        const newPriority = (document.getElementById('priority-select') || {}).value || 'Standard';
+        const dateVal = (document.getElementById('priority-date') || {}).value || null;
+        // validation: if Fixed Date must provide a date
+        if (newPriority === 'Fixed Date' && !dateVal) {
+          alert('Selecione a data ao escolher Fixed Date.');
+          return;
+        }
+        const tickets = getTickets();
+        const ticket = tickets.find(tt => tt.id === ticketId);
+        if (!ticket) return;
+        ticket.priority = newPriority;
+        if (newPriority === 'Fixed Date') {
+          ticket.fixedDate = dateVal;
+        } else {
+          delete ticket.fixedDate;
+        }
+        ticket.updates = ticket.updates || [];
+        const note = `Prioridade alterada para ${newPriority}` + (newPriority === 'Fixed Date' && dateVal ? ` (data: ${dateVal})` : '') + ` por ${currentUser.name}`;
+        ticket.updates.push({ date: new Date().toLocaleString('pt-BR'), status: ticket.status, note });
+        setTickets(tickets);
+        // update display using helper
+        const disp = document.getElementById('ticket-priority-display');
+        if (disp) disp.innerHTML = `<strong>Prioridade:</strong> ${priorityBadge(ticket.priority, ticket.fixedDate)}`;
+        alert('Prioridade atualizada: ' + newPriority);
+      });
+    }
+  }
+
+  function finalizeTicket(ticketId) {
+    const tickets = getTickets();
+    const t = tickets.find(tt => tt.id === ticketId);
+    if (!t) return;
+    t.status = 'CONCLUIDO';
+    const today = new Date().toISOString().slice(0,10);
+    t.completedDate = today;
+    t.updates = t.updates || [];
+    t.updates.push({ date: new Date().toLocaleString('pt-BR'), status: 'CONCLUIDO', note: 'Serviço concluído' });
+    setTickets(tickets);
+
+    // Award coupon if this is the client's 3rd completed service
+    try {
+      const coupon = awardCouponIfThirdCompleted(t.clientEmail, t.id);
+      if (coupon) {
+        alert(`Cupom concedido ao cliente (${t.clientName}): ${coupon.code} — ${coupon.percent}% de desconto`);
+      }
+    } catch (err) {
+      console.warn('Erro ao tentar gerar cupom:', err);
+    }
+
+    // Refresh dashboards/views
+    const cu = getCurrentUser();
+    if (cu?.role === 'tecnico') loadTechDashboard();
+    if (cu?.role === 'gestor') loadManagerDashboard();
+    // close details and reopen to show updated status
+    closeModal('ticket-details-modal');
   }
 
   function openBudgetModal(ticketId) {
@@ -112,6 +206,7 @@
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><strong>${t.id}</strong></td>
+        <td>${priorityBadge(t.priority, t.fixedDate)}</td>
         <td>${t.clientName}</td>
         <td>${t.model}</td>
         <td><span class="status-badge status-${(t.status||'').toLowerCase()}">${t.status}</span></td>
@@ -172,6 +267,7 @@
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><strong>${t.id}</strong></td>
+        <td>${priorityBadge(t.priority, t.fixedDate)}</td>
         <td>${t.clientName}</td>
         <td>${t.model}</td>
         <td><span class="status-badge status-${(t.status||'').toLowerCase()}">${t.status}</span></td>
@@ -195,6 +291,7 @@
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><strong>${t.id}</strong></td>
+        <td>${priorityBadge(t.priority, t.fixedDate)}</td>
         <td>${t.clientName}</td>
         <td>${t.model}</td>
         <td>${tech ? tech.name : 'N/A'}</td>

@@ -40,6 +40,47 @@
     if (pending) pending.textContent = tickets.filter(t => t.status !== 'CONCLUIDO').length;
     if (completed) completed.textContent = tickets.filter(t => t.status === 'CONCLUIDO').length;
 
+    // Coupons section (create or update)
+    const dashboardContent = document.querySelector('#client-dashboard .dashboard-content');
+    if (dashboardContent) {
+      let couponsContainer = document.getElementById('client-coupons-container');
+      const coupons = (typeof getCoupons === 'function') ? getCoupons().filter(c => c.email === user.email && !c.used) : [];
+      const couponsHTML = coupons.length > 0 ? `
+        <div class="card" id="client-coupons-list">
+          <h3>Cupons Disponíveis</h3>
+          ${coupons.map(c => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px dashed var(--border);">
+              <div>
+                <div style="font-weight:700;">${c.code}</div>
+                <div style="font-size:0.9rem; color:var(--gray);">${c.percent}% - Emitido em ${formatDate(c.issuedAt)}</div>
+              </div>
+              <div><button class="btn btn-outline" data-copy="${c.code}">Copiar</button></div>
+            </div>
+          `).join('')}
+        </div>` : '';
+
+      if (!couponsContainer) {
+        couponsContainer = document.createElement('div');
+        couponsContainer.id = 'client-coupons-container';
+        // insert after stats grid
+        const stats = document.querySelector('#client-dashboard .stats-grid');
+        if (stats && stats.parentNode) stats.parentNode.insertBefore(couponsContainer, stats.nextSibling);
+        else dashboardContent.insertBefore(couponsContainer, dashboardContent.firstChild);
+      }
+      couponsContainer.innerHTML = couponsHTML;
+
+      // bind copy buttons
+      couponsContainer.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', (e) => {
+        const code = e.currentTarget.getAttribute('data-copy');
+        try {
+          navigator.clipboard?.writeText(code);
+          alert('Cupom copiado: ' + code);
+        } catch {
+          prompt('Copie o cupom:', code);
+        }
+      }));
+    }
+
     const tbody = document.getElementById('client-tickets-list');
     if (!tbody) return;
     tbody.innerHTML = '';
@@ -71,6 +112,7 @@
       <div style="margin-bottom: 1.5rem;">
         <h3>Código: ${ticket.id}</h3>
         <p><strong>Modelo:</strong> ${ticket.model}</p>
+  <p><strong>Prioridade:</strong> ${priorityBadge(ticket.priority, ticket.fixedDate)}</p>
         <p><strong>Status:</strong> <span class="status-badge status-${(ticket.status||'').toLowerCase()}">${statusMap[ticket.status] || ticket.status}</span></p>
         <p><strong>Data:</strong> ${formatDate(ticket.date)}</p>
         <p><strong>Descrição:</strong> ${ticket.description}</p>

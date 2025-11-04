@@ -30,6 +30,7 @@
           contact,
           contactInfo,
           description,
+          priority: 'Standard',
           status: 'RECEBIDO',
           technicianId: null,
           date: new Date().toISOString().slice(0, 10),

@@ -360,6 +360,30 @@
             font-weight: 600;
         }
 
+        /* Priority badges */
+        .priority-badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .priority-standard {
+            background: #eef2ff; /* light indigo */
+            color: #4f46e5;
+        }
+
+        .priority-fixed-date {
+            background: #fef3c7; /* light amber */
+            color: #92400e;
+        }
+
+        .priority-expedite {
+            background: #fee2e2; /* light red */
+            color: #b91c1c;
+        }
+
         .status-recebido {
             background: #dbeafe;
             color: #1e40af;
